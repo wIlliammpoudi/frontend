@@ -27,11 +27,6 @@ const navigationItems: NavItemType[] = [
     badge: '12'
   },
   {
-    href: '/collaborators',
-    icon: Users,
-    label: 'Collaborateurs'
-  },
-  {
     href: '/settings',
     icon: Settings,
     label: 'Paramètres'

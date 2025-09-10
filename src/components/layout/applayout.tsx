@@ -6,8 +6,7 @@ export function AppLayout() {
 
     return(
         <div className="flex h-screen w-full max-w-screen">
-                {/* <SideBar /> */}
-                <CollapsibleSideNav />
+            <CollapsibleSideNav />
             <div className="w-full flex flex-col">
                 <TopBar/>
                 <MainContent />

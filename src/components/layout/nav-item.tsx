@@ -1,5 +1,6 @@
 import { cn } from '@/lib/utils';
 import type { NavItemProps } from '@/types/navigation';
+import { Link } from 'react-router';
 
 export function NavItem({ 
   href, 
@@ -10,8 +11,8 @@ export function NavItem({
   isActive = false 
 }: NavItemProps) {
   return (
-    <a
-      href={href}
+    <Link
+      to={href}
       className={cn(
         "flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-all",
         "hover:bg-accent hover:text-accent-foreground",
@@ -37,6 +38,6 @@ export function NavItem({
           {badge}
         </span>
       )}
-    </a>
+    </Link>
   );
 }
