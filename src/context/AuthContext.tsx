@@ -1,6 +1,7 @@
 
 import React, { createContext, useState, useContext, useEffect, type ReactNode } from 'react';
 import { jwtDecode } from 'jwt-decode'; // Cette librairie décode le token pour lire son contenu
+import { APP_CONFIG } from '@/utils/constants';
 
 // Interface pour les données de l'utilisateur extraites du JWT
 interface User {
@@ -58,7 +59,7 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
   const login = (token: string) => {
     try {
       const decodedToken = jwtDecode<User>(token);
-      localStorage.setItem('authToken', token);
+      localStorage.setItem(APP_CONFIG.storage.accessToken, token);
       setUser({ id: decodedToken.id, username: decodedToken.username, email: decodedToken.email });
     } catch (error) {
       console.error("Failed to decode token on login:", error);

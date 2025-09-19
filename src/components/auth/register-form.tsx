@@ -1,8 +1,10 @@
-"use client"
+'use client'
 
 import { zodResolver } from "@hookform/resolvers/zod"
 import { useForm } from "react-hook-form"
 import { z } from "zod"
+import { useState } from "react"
+import { useNavigate } from "react-router-dom"
 
 import { Button } from "@/components/ui/button"
 import {
@@ -16,21 +18,24 @@ import {
 } from "@/components/ui/form"
 import { Input } from "@/components/ui/input"
 import { PasswordInput } from "../ui/password-input"
-import api from "@/api/axios"
 import { cn } from "@/lib/utils"
 import { CheckCircle, Mail } from "lucide-react"
 import { GoogleLogin, type CredentialResponse } from "@react-oauth/google"
+import { useAuthStore } from "@/stores/authStore"
 
 
 const formSchema = z.object({
-  email: z.email({message: 'Please enter a valid email address'}).trim(),
+  email: z.string().email({message: 'Please enter a valid email address'}).trim(),
   firstName: z.string().min(3, { message: "First name must be at least 3 characters"}),
   lastName: z.string().min(3, { message: "Last name must be at least 3 characters"}),
   password: z.string().min(8).regex(/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)[a-zA-Z\d]/, {
     message: "Password must contain at least one uppercase letter, one lowercase letter, and one number",
   }),
   passwordConfirm: z.string().min(1, {message: 'Confirm password is required'})
-})
+}).refine((data) => data.password === data.passwordConfirm, {
+    message: "Passwords do not match",
+    path: ["passwordConfirm"],
+});
 
 type FormSchema = z.infer<typeof formSchema>
 
@@ -45,69 +50,48 @@ export function RegisterForm() {
     passwordConfirm: ''
    }
  })
+ const { register, googleLogin, error: authError, clearError } = useAuthStore();
+ const navigate = useNavigate();
+ const [success, setSuccess] = useState<string | null>(null);
 
- const isPasswordMatched = (password: string, passwordConfirm: string) => {
-  return password === passwordConfirm
- }
-
- const onSubmit = (data: FormSchema) => {
-   if (!isPasswordMatched(data.password, data.passwordConfirm)) {
-     form.setError("passwordConfirm", {
-       type: "manual",
-       message: "Passwords do not match",
-     })
-     return
+ const onSubmit = async (data: FormSchema) => {
+  clearError();
+  setSuccess(null);
+   try {
+    await register({
+      email: data.email,
+      password: data.password,
+      firstName: data.firstName,
+      lastName: data.lastName
+    });
+    setSuccess("Account created successfully! You will be redirected to the app.");
+    setTimeout(() => {
+      navigate('/app');
+    }, 2000);
+   } catch (err) {
+    // L'erreur est gérée dans le store
    }
-   // TODO: Fetch
-   api.post('/auth/register', {
-     email: data.email,
-     password: data.password,
-     first_name: data.firstName,
-     last_name: data.lastName
-   })
-   console.log(data)
  }
 
-  // NOUVELLE FONCTION POUR GÉRER LA CONNEXION GOOGLE
-   const handleGoogleLoginSuccess = async (credentialResponse: CredentialResponse) => {
-      if (!credentialResponse.credential) {
-          return;
-      }
-
-      const idToken = credentialResponse.credential;
-
-      try {
-          const response = await api.post('/auth/google-login', { 
-              idToken: idToken,
-          });
-
-          const { accessToken, user } = response;
-          console.log("Réponse du backend après la connexion Google:", response);
-
-          if (!accessToken) {
-              console.error("Token d'authentification non reçu du backend.");
-              return;
-          }
-
-          // Stocker le token de session de votre backend (JWT)
-          localStorage.setItem('authToken', accessToken);
-          localStorage.setItem('currentUser', JSON.stringify(user));
-
-          // Rediriger l'utilisateur ou mettre à jour l'état de l'application
-          
-          // Par exemple, si vous avez un hook ou un contexte d'authentification:
-          // authContext.login(token, user);
-
-      } catch (error) {
-          console.error("Erreur lors de l'authentification Google via le backend:", error);
-          // Gérer l'erreur (afficher un message à l'utilisateur)
-          alert("Échec de la connexion Google. Veuillez réessayer.");
-      }
-   };
+  const handleGoogleLoginSuccess = async (credentialResponse: CredentialResponse) => {
+    clearError();
+    setSuccess(null);
+    try {
+      await googleLogin(credentialResponse);
+      setSuccess("Google login successful! You will be redirected to the app.");
+      setTimeout(() => {
+        navigate('/app');
+      }, 2000);
+    } catch (err) {
+      // The error is handled and stored in authStore.
+    }
+  };
 
   return (
     <Form {...form}>
       <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8">
+        {authError && <p className="text-red-500">{authError}</p>}
+        {success && <p className="text-green-500">{success}</p>}
         <div className="flex gap-2">
         <FormField
           control={form.control}
@@ -153,10 +137,10 @@ export function RegisterForm() {
                         "aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 aria-invalid:border-destructive",)}>
                           <Mail className=" left-3 top-1/2 text-gray-400 w-5 h-5 flex text-center justify-center" />
                       <Input className={cn(
-        "file:text-foreground placeholder:text-muted-foreground selection:bg-transparent selection:text-primary-foreground dark:bg-transparent border-none flex w-full min-w-0 rounded-md bg-transparent px-3 py-1 text-base shadow-none transition-[color,box-shadow] outline-none file:inline-flex file:h-7 file:border-0 file:bg-transparent file:text-sm file:font-medium disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50 md:text-sm",
-        "focus-visible:border-0 focus-visible:ring-0",
-        "aria-invalid:ring-0 dark:aria-invalid:ring-0 aria-invalid:border-none",
-        )} placeholder="shadcn@example.com" {...field} />
+                        "file:text-foreground placeholder:text-muted-foreground selection:bg-transparent selection:text-primary-foreground dark:bg-transparent border-none flex w-full min-w-0 rounded-md bg-transparent px-3 py-1 text-base shadow-none transition-[color,box-shadow] outline-none file:inline-flex file:h-7 file:border-0 file:bg-transparent file:text-sm file:font-medium disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50 md:text-sm",
+                        "focus-visible:border-0 focus-visible:ring-0",
+                        "aria-invalid:ring-0 dark:aria-invalid:ring-0 aria-invalid:border-none",
+                        )} placeholder="shadcn@example.com" {...field} />
                 </div>
               </FormControl>
               {form.formState.errors['email'] && (
@@ -202,13 +186,15 @@ export function RegisterForm() {
           )}
         />
         
-        {/* MODIFICATION ICI: Utilisez la nouvelle fonction handleGoogleLoginSuccess */}
-          <GoogleLogin
+        <GoogleLogin
             onSuccess={handleGoogleLoginSuccess}
             onError={() => {
               console.log('Login Failed');
               alert("La connexion Google a échoué.");
             }}
+            theme="filled_black"
+            type="standard"
+            logo_alignment="center"
           />
         <Button type="submit"
          size="lg"

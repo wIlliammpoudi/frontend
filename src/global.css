@@ -1,3 +1,5 @@
+@import "@/components/tiptap-templates/notion-like/notion-like-editor.scss";
+@import "@/components/tiptap-templates/notion-like/notion-like-editor-header.scss";
 @import "tailwindcss";
 @import "tw-animate-css";
 
@@ -49,6 +51,7 @@
     --border: 240 3.7% 15.9%;
     --input: 240 3.7% 15.9%;
     --ring: 240 4.9% 83.9%;
+    --tt-selection-color: hsl(var(--primary) / 0.3);
   }
 
   * {
@@ -124,7 +127,7 @@
   --card-foreground: oklch(0.145 0 0);
   --popover: oklch(1 0 0);
   --popover-foreground: oklch(0.145 0 0);
-  --primary: oklch(0.205 0 0);
+  --primary: oklch(20.463% 0.00002 271.152);
   --primary-foreground: oklch(0.985 0 0);
   --secondary: oklch(0.97 0 0);
   --secondary-foreground: oklch(0.205 0 0);
@@ -149,6 +152,31 @@
   --sidebar-accent-foreground: oklch(0.205 0 0);
   --sidebar-border: oklch(0.922 0 0);
   --sidebar-ring: oklch(0.708 0 0);
+
+  /* Tiptap Comprehensive Theme Bridge (Light Mode) */
+  --tt-bg-color: var(--background);
+  --tt-theme-text: var(--foreground);
+  --tt-notion-like-editor-header-bg: var(--card);
+  --tt-notion-like-editor-header-border: var(--border);
+  --tt-scrollbar-color: var(--muted-foreground);
+  --white: var(--background);
+  --black: var(--foreground);
+
+  /* Override Tiptap's light gray palette */
+  --tt-gray-light-900: var(--foreground);
+  --tt-gray-light-a-900: var(--foreground);
+  --tt-gray-light-800: var(--foreground);
+  --tt-gray-light-a-800: var(--foreground);
+  --tt-gray-light-600: var(--secondary-foreground);
+  --tt-gray-light-a-600: var(--secondary-foreground);
+  --tt-gray-light-400: var(--muted-foreground);
+  --tt-gray-light-a-400: var(--muted-foreground);
+  --tt-gray-light-200: var(--border);
+  --tt-gray-light-a-200: var(--border);
+  --tt-gray-light-100: var(--secondary);
+  --tt-gray-light-a-100: var(--secondary);
+  --tt-gray-light-50: var(--secondary);
+  --tt-gray-light-a-50: var(--secondary);
 }
 
 .dark {
@@ -183,6 +211,31 @@
   --sidebar-accent-foreground: oklch(0.985 0 0);
   --sidebar-border: oklch(1 0 0 / 10%);
   --sidebar-ring: oklch(0.556 0 0);
+
+  /* Tiptap Comprehensive Theme Bridge (Dark Mode) */
+  --tt-bg-color: var(--background);
+  --tt-theme-text: var(--foreground);
+  --tt-notion-like-editor-header-bg: var(--card);
+  --tt-notion-like-editor-header-border: var(--border);
+  --tt-scrollbar-color: var(--muted-foreground);
+  --white: var(--background);
+  --black: var(--foreground);
+
+  /* Override Tiptap's dark gray palette */
+  --tt-gray-dark-900: var(--foreground);
+  --tt-gray-dark-a-900: var(--foreground);
+  --tt-gray-dark-800: var(--foreground);
+  --tt-gray-dark-a-800: var(--foreground);
+  --tt-gray-dark-600: var(--secondary-foreground);
+  --tt-gray-dark-a-600: var(--secondary-foreground);
+  --tt-gray-dark-400: var(--muted-foreground);
+  --tt-gray-dark-a-400: var(--muted-foreground);
+  --tt-gray-dark-200: var(--border);
+  --tt-gray-dark-a-200: var(--border);
+  --tt-gray-dark-100: var(--secondary);
+  --tt-gray-dark-a-100: var(--secondary);
+  --tt-gray-dark-50: var(--secondary);
+  --tt-gray-dark-a-50: var(--secondary);
 }
 
 @layer base {

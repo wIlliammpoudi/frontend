@@ -10,9 +10,9 @@ export interface ApiResponse<T = any> {
 export interface User {
   id: number;
   email: string;
-  first_name: string;
-  last_name: string;
-  avatar_url?: string;
+  firstName: string | null;
+  lastName: string | null;
+  avatarUrl: string | null;
   is_verified: boolean;
   created_at: string;
   updated_at: string;
@@ -21,8 +21,8 @@ export interface User {
 export interface CreateUserData {
   email: string;
   password: string;
-  first_name: string;
-  last_name: string;
+  firstName: string;
+  lastName: string;
 }
 
 export interface LoginData {
@@ -30,11 +30,17 @@ export interface LoginData {
   password: string;
 }
 
+export interface UpdatePasswordData {
+  currentPassword: string;
+  newPassword: string;
+}
+
 // Auth Response
 export interface AuthResponse {
-  user: User;
-  accessToken: string;
-  refreshToken: string;
+  data: {
+    user: User;
+    token: string;
+  };
 }
 
 // Folder types
@@ -67,6 +73,7 @@ export interface Note {
   version: number;
   created_at: string;
   updated_at: string;
+  isFavorite: boolean;
 }
 
 export interface CreateNoteData {

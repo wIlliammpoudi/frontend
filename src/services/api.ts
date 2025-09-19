@@ -33,7 +33,7 @@ api.interceptors.response.use(
         // Refresh échoué, redirect vers login
         localStorage.removeItem(APP_CONFIG.storage.accessToken);
         localStorage.removeItem(APP_CONFIG.storage.refreshToken);
-        window.location.href = '/auth';
+        window.location.href = '/login';
       }
     }
     return Promise.reject(error);

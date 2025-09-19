@@ -1,14 +1,14 @@
 import { create } from 'zustand';
-import { persist } from 'zustand/middleware';
 import type { Folder, Note, CreateFolderData, CreateNoteData, UpdateNoteData } from '@/types/api';
 import type { SidebarState, ThemeState } from '@/types/app';
 import { api, handleApiError } from '@/services/api';
-import { APP_CONFIG } from '@/utils/constants';
+
 
 interface AppState {
   // UI State
   sidebar: SidebarState;
   theme: ThemeState;
+  searchQuery: string; // Nouvelle propriété pour la recherche
   
   // Data State
   folders: Folder[];
@@ -24,6 +24,7 @@ interface AppState {
   toggleSidebar: () => void;
   setSidebarWidth: (width: number) => void;
   setTheme: (mode: 'light' | 'dark' | 'system') => void;
+  setSearchQuery: (query: string) => void; // Nouvelle action pour la recherche
   
   // Data Actions
   loadFolders: () => Promise<void>;
@@ -34,13 +35,13 @@ interface AppState {
   createNote: (data: CreateNoteData) => Promise<Note>;
   updateNote: (id: number, data: UpdateNoteData) => Promise<void>;
   deleteNote: (id: number) => Promise<void>;
+  toggleFavorite: (noteId: number, isFavorite: boolean) => Promise<void>;
   setCurrentFolder: (folder: Folder | null) => void;
   setCurrentNote: (note: Note | null) => void;
 }
 
 export const useAppStore = create<AppState>()(
-  persist(
-    (set, get) => ({
+    (set) => ({
       // Initial UI state
       sidebar: {
         isCollapsed: false,
@@ -49,6 +50,7 @@ export const useAppStore = create<AppState>()(
       theme: {
         mode: 'system',
       },
+      searchQuery: '', // Initialiser la requête de recherche
       
       // Initial data state
       folders: [],
@@ -92,6 +94,8 @@ export const useAppStore = create<AppState>()(
           root.classList.toggle('dark', isDark);
         }
       },
+
+      setSearchQuery: (query: string) => set({ searchQuery: query }), // Implémenter l'action de recherche
 
       // Data Actions
       loadFolders: async () => {
@@ -208,15 +212,22 @@ export const useAppStore = create<AppState>()(
         }
       },
 
+      toggleFavorite: async (noteId: number, isFavorite: boolean) => {
+        try {
+          const response = await api.patch<{ data: Note }>(`/notes/${noteId}/favorite`, { is_favorite: isFavorite });
+          const updatedNote = response.data.data;
+
+          set((state) => ({
+            notes: state.notes.map((note) =>
+              note.id === noteId ? updatedNote : note
+            ),
+          }));
+        } catch (error) {
+          throw new Error(handleApiError(error));
+        }
+      },
+
       setCurrentFolder: (folder: Folder | null) => set({ currentFolder: folder }),
       setCurrentNote: (note: Note | null) => set({ currentNote: note }),
-    }),
-    {
-      name: 'colabnote-app',
-      partialize: (state) => ({
-        sidebar: state.sidebar,
-        theme: state.theme,
-      }),
-    }
-  )
+    })
 );
