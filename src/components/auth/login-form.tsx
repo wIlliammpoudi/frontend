@@ -45,7 +45,7 @@ export function LoginForm() {
    try {
     await login(data);
     navigate('/app');
-   } catch (err) {
+   } catch {
     // L'erreur est gérée et affichée depuis le authStore
    }
  }
@@ -55,7 +55,7 @@ export function LoginForm() {
      try {
       await googleLogin(credentialResponse);
       navigate('/app');
-     } catch (err) {
+     } catch {
       // L'erreur est gérée et affichée depuis le authStore
      }
    };

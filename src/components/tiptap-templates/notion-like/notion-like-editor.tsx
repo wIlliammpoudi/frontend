@@ -178,7 +178,10 @@ export function EditorProvider(props: EditorProviderProps) {
             return content; // Fallback to raw content if parsing fails
         }
     })(),
-    onUpdate: ({ editor }) => {
+    onUpdate: ({ editor, transaction }) => {
+        if (isChangeOrigin(transaction)) {
+          return
+        }
         if (onContentChange) {
             onContentChange(JSON.stringify(editor.getJSON()));
         }
@@ -279,7 +282,7 @@ export function EditorProvider(props: EditorProviderProps) {
     const isSameContent = () => {
         try {
             return JSON.stringify(editor.getJSON()) === content;
-        } catch (e) {
+        } catch {
             return false;
         }
     };

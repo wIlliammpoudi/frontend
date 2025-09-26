@@ -68,7 +68,7 @@ export function RegisterForm() {
     setTimeout(() => {
       navigate('/app');
     }, 2000);
-   } catch (err) {
+   } catch {
     // L'erreur est gérée dans le store
    }
  }
@@ -82,7 +82,7 @@ export function RegisterForm() {
       setTimeout(() => {
         navigate('/app');
       }, 2000);
-    } catch (err) {
+    } catch {
       // The error is handled and stored in authStore.
     }
   };

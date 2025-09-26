@@ -84,7 +84,7 @@ export default function Folders() {
         onClose={() => setIsDeleteDialogOpen(false)}
         onConfirm={handleConfirmDelete}
         title="Supprimer le dossier"
-        description={`Êtes-vous sûr de vouloir supprimer le dossier \"${selectedFolder?.name}\"? Cette action est irréversible.`}
+        description={`Êtes-vous sûr de vouloir supprimer le dossier "${selectedFolder?.name}"? Cette action est irréversible.`}
       />
       <Dialog open={isCreateDialogOpen} onOpenChange={setIsCreateDialogOpen}>
         <DialogContent>

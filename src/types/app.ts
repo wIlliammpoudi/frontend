@@ -41,6 +41,7 @@ export interface SocketEvents {
   'cursor-position': { noteId: number; position: number };
   
   // Incoming events
+  'invitation-received': { noteId: number; noteTitle: string; invitedBy: string };
   'user-joined': ConnectedUser;
   'user-left': { userId: number };
   'note-updated': { content: string; updatedBy: number };

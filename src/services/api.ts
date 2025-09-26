@@ -29,7 +29,7 @@ api.interceptors.response.use(
         await refreshToken();
         // Retry la requête originale
         return api.request(error.config!);
-      } catch (refreshError) {
+      } catch {
         // Refresh échoué, redirect vers login
         localStorage.removeItem(APP_CONFIG.storage.accessToken);
         localStorage.removeItem(APP_CONFIG.storage.refreshToken);

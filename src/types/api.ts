@@ -114,3 +114,9 @@ export interface SearchResult {
   folder_path?: string;
   highlighted_content?: string;
 }
+
+export interface SearchedUser {
+    id: number;
+    name: string;
+    email: string;
+}
